@@ -8,14 +8,14 @@ Os dados são independentes dos pilotos: os mesmos dois pontos físicos e QPYs a
 
 Bootstrap conjunto dos 20 jobs (10.000 reamostragens), com quatro intervalos bilaterais simultâneos de 98,75% (Bonferroni, α familiar = 0,05). O critério de sucesso exige que o limite superior da diferença de erro absoluto fique abaixo de zero nas quatro comparações.
 
-| N | C₃ no hardware | IC 98,75% | C₃ exato | C₃ da PSA | Δ erro vs PSA | Δ erro vs C₃=0 |
-| ---: | ---: | --- | ---: | ---: | --- | --- |
-| 6 | 0,1837 | [0,1733; 0,1931] | 0,4145 | 0,1367 | −0,0470 [−0,0564; −0,0365] | −0,1837 [−0,1932; −0,1733] |
-| 8 | −0,0281 | [−0,0377; −0,0180] | −0,1308 | 0,0502 | −0,0783 [−0,0879; −0,0682] | −0,0281 [−0,0377; −0,0180] |
+|   N | C₃ no hardware | IC 98,75%          | C₃ exato | C₃ da PSA | Δ erro vs PSA              | Δ erro vs C₃=0             |
+| --: | -------------: | ------------------ | -------: | --------: | -------------------------- | -------------------------- |
+|   6 |         0,1837 | [0,1733; 0,1931]   |   0,4145 |    0,1367 | −0,0470 [−0,0564; −0,0365] | −0,1837 [−0,1932; −0,1733] |
+|   8 |        −0,0281 | [−0,0377; −0,0180] |  −0,1308 |    0,0502 | −0,0783 [−0,0879; −0,0682] | −0,0281 [−0,0377; −0,0180] |
 
 As quatro comparações passam: nos dois pontos, o hardware erra menos que a PSA completa e menos que a previsão C₃=0.
 
-## Como ler
+## Leitura dos resultados
 
 - **Menor erro não é reprodução do exato.** O hardware recupera cerca de 44% do C₃ exato em N=6 e cerca de 21% em N=8, com o sinal correto. O N=8 de dois passos não foi declarado equivalente ao exato em ±0,01.
 - **A comparação com C₃=0 em N=8 equivale a testar o sinal de C₃.** Para um exato negativo, estar mais perto do exato que o zero significa C₃<0.
@@ -51,4 +51,11 @@ PY
 PYTHONPATH=src .venv/bin/python scripts/run_feedback_hardware.py verify
 ```
 
-`verify` confere 20 IDs distintos, orçamento, ordem dos PUBs, shots por PUB, hashes das contagens e das calibrações, cinco janelas distintas, e recalcula a análise a partir das contagens, comparando com `analysis.json`. Não consulta a IBM.
+A saída esperada é `Hardware confirmation verified: 20 jobs, 163840 shots, 5 calibration windows, analysis recomputed`. O comando `verify` confere:
+
+- 20 IDs distintos e o orçamento;
+- a ordem dos PUBs e os shots por PUB;
+- os hashes das contagens e das calibrações;
+- cinco janelas de calibração distintas.
+
+Depois, recalcula a análise a partir das contagens e a compara com `analysis.json`. Não consulta a IBM.

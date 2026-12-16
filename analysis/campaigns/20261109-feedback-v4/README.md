@@ -1,8 +1,15 @@
-# Experimentos para revisão da Entrega 2 — 9 de novembro de 2026
+# Reanálise e experimentos locais complementares — 9 de novembro de 2026
 
-Foram reanalisadas as 25 células originais de H1, executadas 400 campanhas de validação de intervalos, calculadas 15 configurações controladas com suporte completo da PSA e avaliadas 44 condições de ruído com 100 campanhas sintéticas de medição em cada uma. Os resultados anteriores foram preservados. Esta revisão local não enviou jobs IBM; a confirmação em hardware descrita na seção 4 foi executada depois, em 10 de novembro, e seus dados e resultados estão em [20261110-hardware-confirmation](../20261110-hardware-confirmation/README.md). Os arquivos deste pacote (incluindo `summary.json` e o plano) descrevem o estado de 9 de novembro e não foram alterados, para manter os hashes do manifesto.
+Este pacote reúne quatro análises locais:
 
-O [repositório configurado no projeto](https://github.com/leonardovbf/correlacoes-tres-neutrinos) contém o código, o [desenho desta revisão](../../../configs/protocols/revisao_feedback_v4/design.json), os testes e os arquivos necessários à reanálise. Este desenho foi definido após os resultados anteriores e antes dos novos cálculos locais; não é o pré-registro original.
+- a reanálise das 25 células originais de H1;
+- 400 campanhas de validação dos intervalos;
+- 15 configurações controladas com suporte completo da PSA;
+- 44 condições de ruído, com 100 campanhas sintéticas de medição em cada uma.
+
+Os resultados anteriores foram preservados. Esta reanálise não enviou jobs IBM. A confirmação em hardware descrita na seção 4 foi executada depois, em 10 de novembro, e seus dados e resultados estão em [20261110-hardware-confirmation](../20261110-hardware-confirmation/README.md). Os arquivos deste pacote, incluindo `summary.json` e o plano, descrevem o estado de 9 de novembro e não foram alterados, para manter os hashes do manifesto.
+
+O [desenho desta reanálise](../../../configs/protocols/revisao_feedback_v4/design.json) foi definido depois dos resultados anteriores e antes dos novos cálculos locais. Não é o pré-registro original. O código está em `analysis/` (`run_feedback_revision.py`, `feedback_statistics.py`, `feedback_noise.py` e `feedback_delivery.py`), e os testes em `tests/test_feedback_revision.py`. A pasta [sources/](sources/) guarda uma cópia desses arquivos, do desenho e do `requirements-research.lock` tal como estavam na exportação. Os SHA-256 estão em `archives.json`, no campo `sources_sha256`.
 
 ## 1. Auditoria do bootstrap
 
@@ -10,10 +17,10 @@ Os sorteios originais foram reproduzidos nas 25 células. O maior desvio numéri
 
 Foram comparados percentil, basic e BCa. A implementação de BCa também foi conferida contra o SciPy em um teste independente. Para avaliar cobertura, foram simuladas 200 campanhas em cada um de dois regimes N=4, preservando 20 blocos × 4.096 trajetórias e a janela original 0≤τ≤10. A população conhecida é o suporte completo de 256 estados iniciais da PSA.
 
-| μ | Cobertura percentil | Cobertura basic | Cobertura BCa |
-| ---: | ---: | ---: | ---: |
-| 0,1 | 82,0% | 91,0% | 85,5% |
-| 3 | 96,0% | 95,0% | 94,5% |
+|   μ | Cobertura percentil | Cobertura basic | Cobertura BCa |
+| --: | ------------------: | --------------: | ------------: |
+| 0,1 |               82,0% |           91,0% |         85,5% |
+|   3 |               96,0% |           95,0% |         94,5% |
 
 Os intervalos têm nível nominal de 95%. A cobertura empírica também tem incerteza Monte Carlo, registrada nos dados. No regime fraco, trocar automaticamente para BCa não resolve a subcobertura. Essas validações são específicas de N=4 e não demonstram cobertura em N=8/12/16. Os intervalos reanalisados dos tamanhos maiores são sensibilidades, sem confirmação global de H1. Não se selecionou um método por ele conter a estimativa ou favorecer uma hipótese.
 
@@ -25,11 +32,11 @@ Foram mantidos estado de domínio, geometria uniforme, θ=0,2 e frequências de 
 
 Esta nova grade usa **0≤τ≤3, com 61 tempos**. A análise original acima usa 0≤τ≤10; os dois resultados não são intercambiáveis. A média da PSA é determinística nessa enumeração, portanto não recebe um intervalo de Monte Carlo artificial.
 
-| N | Inclinação de R₃ contra log₁₀μ | Crescimento estritamente monotônico? |
-| ---: | ---: | --- |
-| 4 | +0,090622 | Não |
-| 6 | +0,006017 | Não |
-| 8 | −0,114605 | Não |
+|   N | Inclinação de R₃ contra log₁₀μ | Crescimento estritamente monotônico? |
+| --: | -----------------------------: | ------------------------------------ |
+|   4 |                      +0,090622 | Não                                  |
+|   6 |                      +0,006017 | Não                                  |
+|   8 |                      −0,114605 | Não                                  |
 
 R₃−R₂ foi positivo nas 15 configurações desta grade. Isso sustenta maior erro **normalizado pelo sinal** nos trios para esses casos. Não significa maior erro absoluto em todos eles. O crescimento com μ não se sustenta como uma regra geral nesta grade, e N=8 tem inclinação negativa. O [arquivo de métricas](h1_controlled_summary.csv) inclui erros de Pₑ, C₂ e C₃, normalização e comparação com C₃=0. Em N=4, μ=10, a PSA tem R₃≈1,031 e perde para essa previsão nula.
 
@@ -46,12 +53,12 @@ Cada método recebe **327.680 shots**. O bruto usa todo o orçamento no sinal. O
 O desfecho primário é o intervalo de C₃−C₃_exato inteiramente contido em ±0,01. Superar a PSA e superar C₃=0 são desfechos secundários distintos. O viés de Trotter permanece no erro do circuito; não é removido para facilitar a equivalência.
 
 | Condição, apenas erro de leitura | Recuperação pelo bruto | Recuperação pelo mitigado |
-| --- | ---: | ---: |
-| pᵣ=0 | 100/100 | 100/100 |
-| pᵣ=0,01 | 2/100 | 99/100 |
-| pᵣ=0,03 | 0/100 | 97/100 |
-| pᵣ=0,10 | 0/100 | 59/100 |
-| pᵣ=0,20 | 0/100 | 0/100 |
+| -------------------------------- | ---------------------: | ------------------------: |
+| pᵣ=0                             |                100/100 |                   100/100 |
+| pᵣ=0,01                          |                  2/100 |                    99/100 |
+| pᵣ=0,03                          |                  0/100 |                    97/100 |
+| pᵣ=0,10                          |                  0/100 |                    59/100 |
+| pᵣ=0,20                          |                  0/100 |                     0/100 |
 
 Para pᵣ=0,03, os IC95 Monte Carlo dessas probabilidades são aproximadamente [0%;3,7%] para o bruto e [91,5%;99,0%] para o mitigado. São campanhas sintéticas sob o modelo declarado, não novos experimentos físicos. A cobertura do intervalo bootstrap interno de H2 não foi demonstrada para toda essa grade; a repetição mede a probabilidade de sua regra operacional de decisão.
 
@@ -82,7 +89,7 @@ A sensibilidade de planejamento encontrou sucesso conjunto em 95,8% de 500 cená
 - [hardware_parameters.csv](hardware_parameters.csv): parâmetros dos **130 jobs históricos concluídos**, incluindo contagens/calibrações do artigo original, triagem, confirmação e pilotos. São 120 jobs RunStore e 10 pilotos diretos; os 30 da campanha mais recente são um subconjunto.
 - [classical_parameters.csv](classical_parameters.csv): as 25 células originais, blocos, trajetórias, frequências e subpassos.
 - Os dados completos incluem ainda as mudanças originais de discretização, separando passos por intervalo de passos totais. O hardware original usa 14 passos totais no caso principal, enquanto o Aer original usa 112; não são o mesmo circuito.
-- Os 85 testes do projeto passaram na data desta revisão, incluindo 9 controles novos. Com a execução em hardware, a suíte tem 97 testes. Foi verificada a reanálise portátil de 214 casos/jobs e a reconstrução dos 20 blocos originais N=4/μ=0,1 a partir dos rótulos iniciais brutos.
+- Os 85 testes do projeto passaram na data desta reanálise, incluindo 9 controles novos. Com a execução em hardware, a suíte passou a ter 97 testes. Foram verificadas a reanálise portátil de 214 casos/jobs e a reconstrução dos 20 blocos originais N=4/μ=0,1 a partir dos rótulos iniciais brutos.
 
 Os ZIPs contêm os momentos não centrados float64 de cada bloco original, suficientes para recalcular H1; os rótulos brutos de amostragem inicial, sementes e opções permitem regenerar as trajetórias. As grandes matrizes temporais `sample_z` originais continuam preservadas localmente e não foram duplicadas no pacote. Não se afirma que esses arquivos temporais integrais estejam publicados. As contagens completas dos 130 jobs, circuitos e calibrações arquivadas relevantes foram incluídas.
 
@@ -113,6 +120,13 @@ PY
 PYTHONPATH=src .venv/bin/python analysis/feedback_delivery.py verify
 ```
 
-O verificador recalcula as estimativas H1 dos momentos, os intervalos arquivados, as decisões H2 a partir das contagens e os controles de orçamento/hashes dos jobs. Não consulta a IBM. O teste em uma cópia limpa, com conexão de rede bloqueada, está registrado em `reproduction_check.json`.
+A saída esperada é `Portable reanalysis verified: 214 cases/jobs`. O verificador recalcula:
 
-Para repetir os cálculos da nova grade controlada ou a validação de cobertura, use outra pasta de saída e os comandos `run_feedback_revision.py h1` e `coverage`. A captura dos dados originais e a geração inicial da varredura H2 usam os arquivos históricos locais; após a extração acima, toda a reanálise publicada funciona sem esse RunStore. Os 4.400 experimentos sintéticos de medição são amostragens das distribuições locais, não jobs de QPU.
+- as estimativas de H1 a partir dos momentos;
+- os intervalos arquivados;
+- as decisões de H2 a partir das contagens;
+- os controles de orçamento e de hashes dos jobs.
+
+Ele não consulta a IBM. O teste em uma cópia limpa, com a rede bloqueada, está registrado em `reproduction_check.json`. A extração acima também é necessária para dois testes de `tests/test_feedback_hardware.py`, que leem o plano de confirmação em `results/feedback-revision-20261109/`.
+
+Para repetir os cálculos da grade controlada ou a validação de cobertura, use outra pasta de saída, por exemplo `PYTHONPATH=src .venv/bin/python analysis/run_feedback_revision.py h1 --output results/NOVA_PASTA`, e o comando equivalente com `coverage`. A captura dos dados originais e a geração inicial da varredura de H2 usaram os arquivos históricos locais. Depois da extração acima, toda a reanálise publicada funciona sem esse RunStore. Os 4.400 experimentos sintéticos de medição são amostragens das distribuições locais, e não jobs de QPU.

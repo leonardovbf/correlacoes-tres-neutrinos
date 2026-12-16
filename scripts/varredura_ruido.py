@@ -9,7 +9,7 @@ O Aer (matriz densidade) dá a distribuição com ruído de portas; o erro de le
 aplicado como produto tensorial de matrizes de inversão, como no ReadoutError do Aer,
 e as contagens são amostradas por multinomial. A análise é a função h2 do estudo.
 
-Uso: PYTHONPATH=src python scripts/varredura_ruido.py
+Uso a partir de: PYTHONPATH=src python scripts/varredura_ruido.py
 """
 from __future__ import annotations
 

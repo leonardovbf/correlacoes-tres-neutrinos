@@ -3,7 +3,7 @@
 Só consulta jobs já concluídos; não envia circuitos nem consome créditos.
 Requer IBM_QUANTUM_API_KEY (e, de preferência, IBM_QUANTUM_INSTANCE) no .env da raiz.
 
-Uso: PYTHONPATH=src:. python scripts/exportar_contagens_ibm.py
+Uso a partir de: PYTHONPATH=src:. python scripts/exportar_contagens_ibm.py
 """
 from __future__ import annotations
 

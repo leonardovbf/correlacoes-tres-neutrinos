@@ -4,7 +4,7 @@ Mesmas configurações e sementes das fases T03 (principal: N=4,6,8; extensão: 
 λ = 0,1; 0,3; 1; 3; 10; sementes 10001–10020; 4.096 trajetórias e 12 subpassos RK4).
 Cada bloco é gravado em results/psa_grade/ ao terminar; a execução é retomável.
 
-Uso:
+Uso a partir de:
   PYTHONPATH=src python scripts/grade_psa.py gerar [--processos 8]
   PYTHONPATH=src python scripts/grade_psa.py analisar
 """

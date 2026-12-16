@@ -1,20 +1,28 @@
 # Pacotes científicos das campanhas
 
-Os três pacotes completos são versionados em ZIP, mantendo contagens, probabilidades, circuitos, calibrações, fontes e manifestos originais. As pastas extraídas permanecem locais e são ignoradas pelo Git. O arquivo [archives.json](archives.json) registra hashes SHA-256 dos ZIPs e dos manifestos internos.
+Cada pacote preserva contagens, probabilidades, circuitos, calibrações, fontes e manifestos originais. Os pacotes de 7 e 8 de novembro de 2026 são ZIPs únicos, e o arquivo [archives.json](archives.json) registra os hashes SHA-256 desses ZIPs e dos seus manifestos internos. Os pacotes de 9 e 10 de novembro são pastas com os próprios `archives.json`. As pastas extraídas ficam locais e são ignoradas pelo Git. Os nomes das pastas e dos arquivos são os citados no artigo e nos manifestos e não devem ser alterados.
 
 ## 20261109-feedback-v4
 
-A [revisão experimental do feedback da Entrega 2](20261109-feedback-v4/README.md) contém a auditoria das 25 células H1, 400 campanhas de cobertura, 15 casos controlados de PSA completa, 44 condições H2 e as contagens dos 130 jobs históricos arquivados. Inclui tabelas completas e o plano de confirmação IBM com teto de 20 jobs/163.840 shots, preservado antes do envio. Os dados da revisão local são fornecidos em partes ZIP com hashes.
+A [reanálise de 9 de novembro de 2026](20261109-feedback-v4/README.md) contém:
+
+- a auditoria das 25 células de H1;
+- 400 campanhas de validação da cobertura dos intervalos;
+- 15 casos controlados com suporte completo da PSA;
+- 44 condições de ruído para H2;
+- as contagens dos 130 jobs IBM anteriores.
+
+O pacote traz também as tabelas completas e o plano da confirmação em hardware, com teto de 20 jobs e 163.840 shots, arquivado antes do envio. Os dados são distribuídos em partes ZIP com hashes. O pacote inclui um verificador offline.
 
 ## 20261110-hardware-confirmation
 
-A [confirmação em hardware](20261110-hardware-confirmation/README.md) executou o plano acima em `ibm_kingston`: 20 jobs, 163.840 shots e cinco janelas de calibração, com as quatro comparações contra PSA e C₃=0 aprovadas. O pacote inclui contagens, programas, calibrações e um verificador offline. O [registro da execução](../HARDWARE_CONFIRMACAO_20261110.md) lista os IDs dos jobs.
+A [confirmação em hardware](20261110-hardware-confirmation/README.md) executou o plano acima em `ibm_kingston`, com 20 jobs, 163.840 shots e cinco janelas de calibração. As quatro comparações, contra a PSA e contra C₃=0, foram aprovadas. O pacote inclui contagens, programas, calibrações e um verificador offline. O [registro da execução](../HARDWARE_CONFIRMACAO_20261110.md) lista os IDs dos jobs.
 
 ## 20261107-correlacoes-v3
 
 [Baixar o pacote completo](20261107-correlacoes-v3.zip).
 
-Fotografia da busca exploratória: 36 configurações com 4, 6 e 8 qubits, 61 tempos por configuração e PSA com suporte discreto completo. Inclui a varredura de ruído genérico, as emendas e o registro dos envios IBM. O estado dos jobs nesse pacote é histórico; os resultados concluídos estão no pacote seguinte.
+Estado da busca exploratória em 7 de novembro de 2026: 36 configurações com 4, 6 e 8 qubits, 61 tempos por configuração e PSA com suporte discreto completo. Inclui a varredura de ruído genérico, as emendas e o registro dos envios IBM. O estado dos jobs nesse pacote é histórico. Os resultados concluídos estão no pacote seguinte.
 
 ## 20261108-resultados-ibm
 
@@ -30,13 +38,13 @@ Replay local dos programas dos 30 jobs, com os mesmos pontos físicos, mapeament
 
 Estimativas de C₃ com shots finitos, usando o modelo Aer calibrado completo:
 
-| Qubits | Exato | Aer calibrado | IBM |
-| ---: | ---: | ---: | ---: |
-| 4 | −0,158685 | −0,081481 | −0,097087 |
-| 6 | +0,414548 | +0,172019 | +0,194897 |
-| 8 | −0,130788 | −0,012498 | −0,022495 |
+| Qubits |     Exato | Aer calibrado |       IBM |
+| -----: | --------: | ------------: | --------: |
+|      4 | −0,158685 |     −0,081481 | −0,097087 |
+|      6 | +0,414548 |     +0,172019 | +0,194897 |
+|      8 | −0,130788 |     −0,012498 | −0,022495 |
 
-O modelo de ruído é aproximado. O sorteio interno de twirling do servidor e o cronograma real de pulsos não estão disponíveis; são usados novos sorteios locais sob a mesma política. O relatório completo inclui intervalos, previsões sem flutuação de shots, limites do pareamento e a sensibilidade a tempos ociosos. Os 76 testes do projeto passaram na validação arquivada.
+O modelo de ruído é aproximado. O sorteio interno de twirling do servidor e o cronograma real de pulsos não estão disponíveis, e por isso o replay usa novos sorteios locais sob a mesma política. O relatório completo inclui intervalos, previsões sem flutuação de shots, limites do pareamento e a sensibilidade a tempos ociosos. Os 76 testes do projeto passaram na validação arquivada.
 
 ## Abrir os relatórios e reproduzir a análise
 
@@ -61,3 +69,5 @@ PYTHONPATH=src .venv/bin/python analysis/run_paired_aer.py
 ```
 
 Esse comando reutiliza os replays completos e refaz a análise local. Não envia jobs à IBM.
+
+Os pacotes `20261109-feedback-v4` e `20261110-hardware-confirmation` têm instruções próprias de extração e verificação nos respectivos READMEs.

@@ -6,7 +6,7 @@
 - tabela_d.md: D = R3 − R2 por configuração, com IC95 (substitui a Fig. 3).
   Se figuras/dados/h1_corrigido.csv existir, usa os valores corrigidos do ruído.
 
-Uso: PYTHONPATH=src python figuras/gerar_tabelas.py
+Uso a partir de: PYTHONPATH=src python figuras/gerar_tabelas.py
 """
 from __future__ import annotations
 

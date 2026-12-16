@@ -1,167 +1,87 @@
-# Correlações de dois e três corpos em sistemas de neutrinos
+# Além do campo médio: a aproximação de espaço de fase captura as correlações de três corpos entre neutrinos?
 
-Projeto sobre a precisão da aproximação de espaço de fase em oscilações coletivas de neutrinos e sobre a capacidade de circuitos quânticos de distinguir suas previsões da evolução exata. O estudo adota dois sabores, energias distintas e interações entre todos os pares.
+Giovanna Fátima de Britto Vieira, Marco Ruas Sales Peixoto e Leonardo Villas Boas Fischel
+Instituto de Tecnologia e Liderança – Inteli, São Paulo – SP – Brasil
 
-O [artigo em português](ARTIGO.md) foi revisado para a entrega final, com Resultados, Discussão, análise das hipóteses, limitações, Conclusão e trabalhos futuros. A [revisão de 11 de novembro](analysis/REVISAO_FINAL_20261111.md) confronta o texto com o feedback dos professores, distingue as propostas de edição e registra as limitações da inferência. A composição SBC é gerada por `python3 scripts/compilar_artigo.py`; instruções e fontes estão em [artigo/](artigo/README.md).
+Este repositório acompanha o artigo e reúne o código, os protocolos e os dados que sustentam seus resultados. O estudo compara a aproximação de espaço de fase (PSA) com a evolução exata nas probabilidades de sabor e nos cumulantes conectados de cada par e de cada trio de neutrinos, em um modelo de dois sabores com 4 a 16 neutrinos. Também testa se circuitos quânticos, no simulador Qiskit Aer e no processador `ibm_kingston`, resolvem esses cumulantes.
 
-## Plataforma local de simulação
+- [ARTIGO.md](ARTIGO.md): texto em português.
+- [ARTIGO.eng.md](ARTIGO.eng.md): versão em inglês, com as mesmas seções e os mesmos números.
+- [GLOSSARY.md](GLOSSARY.md): termos usados no artigo, em português e inglês.
 
-A aplicação está dividida em [`app/frontend/`](app/frontend/) (**Next.js**, React e
-TypeScript) e [`app/backend/`](app/backend/) (**FastAPI**, Python). O backend usa
-o motor científico em [`src/neutrinos/`](src/neutrinos/) e grava automaticamente
-cada execução em `results/`, com manifesto, configuração, versões das
-dependências, hashes do código, momentos e amostras brutas. Cada atualização
-cria uma revisão e troca o ponteiro `current` de forma atômica.
+**English summary.** This repository accompanies the article "Beyond Mean Field: Does the Phase-Space Approximation Capture Three-Body Neutrino Correlations?" ([ARTIGO.eng.md](ARTIGO.eng.md)). It contains the numerical engine, the pre-registered protocols, the campaign data packages with SHA-256 hashes, and offline verifiers that recompute the IBM hardware results from the raw counts. The commands below reproduce the results in the order of the article.
 
-A interface tem cinco áreas: **Quadro**, **Clássica**, **Quântica**, **Sistema** e
-**Qualidade**. No quadro, cada neutrino acrescentado cria uma variável de Bloch
-e um qubit no modelo digital. É possível definir o sabor inicial, o peso da
-frequência e o acoplamento de cada par; os pesos são normalizados para média
-`ω̄ = 1`. O painel de execução recebe eventos reais do backend e permite abrir
-o código Python de cada etapa. O andamento aparece em todas as telas. Ao
-terminar, a aplicação mostra a comparação clássica ou quântica solicitada;
-quem abriu o painel de execução durante o cálculo permanece nele. O controle
-temporal no quadro reproduz os estados salvos, atualizando cartões e gráficos. **Sistema**
-mostra rede, vetores de sabor, campos, correlações de pares e cumulantes de
-trios. **Qualidade** reúne invariantes, convergência e proveniência.
+## Conteúdo do repositório
 
-### Instalação e execução
+| Caminho | Conteúdo |
+| --- | --- |
+| [src/neutrinos/](src/neutrinos/) | Motor numérico: evolução exata, campo médio, PSA, circuitos e análise estatística. |
+| [scripts/](scripts/) | Execução da grade clássica, da varredura de ruído, da coleta completa e das campanhas em hardware. |
+| [configs/protocols/](configs/protocols/) | Protocolos de cada fase, fixados antes da coleta. |
+| [PROTOCOLO_EXPERIMENTOS.md](PROTOCOLO_EXPERIMENTOS.md) | Protocolo pré-registrado dos experimentos. |
+| [EXECUTAR_EXPERIMENTOS.md](EXECUTAR_EXPERIMENTOS.md) | Manual da coleta completa, com retomada, análises e extensão IBM. |
+| [analysis/campaigns/](analysis/campaigns/) | Pacotes de dados das campanhas: contagens, circuitos compilados, calibrações e hashes SHA-256. |
+| [analysis/article_packages/](analysis/article_packages/) | Pacote de resultados da coleta local e dos 80 trabalhos IBM da primeira execução. |
+| [dados/ibm/](dados/ibm/) | Contagens do circuito curto com quatro qubits. |
+| [data/benchmarks/lacroix2024/](data/benchmarks/lacroix2024/) | Coordenadas extraídas da Figura 2(c) de Lacroix et al. (2024), usadas no controle de reprodução. |
+| [figuras/](figuras/) | Dados e scripts das figuras e tabelas. As figuras em inglês ficam em [figuras/en/](figuras/en/). |
+| [tests/](tests/) | Testes do motor, das campanhas e da conferência do artigo. |
+| [app/](app/) | Plataforma local de simulação (FastAPI e Next.js), cujo backend também é usado pela coleta. |
+| [referencias.bib](referencias.bib) | Base BibTeX das referências. |
+| [requirements-research.lock](requirements-research.lock) | Versões fixadas do ambiente científico de referência. |
 
-Requer Python 3.11+ e Node.js 20.9+. Na raiz do repositório:
+## Ambiente
+
+Requer Python 3.11 ou superior. O ambiente de referência do artigo usa CPython 3.14.3 e as versões fixadas em `requirements-research.lock`:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -e '.[qiskit,test]'
-npm ci --prefix app/frontend
-bash scripts/dev.sh
+.venv/bin/python -m pip install -r requirements-research.lock
+.venv/bin/python -m pip install -e . --no-deps
 ```
 
-Para usar **hardware IBM Quantum**, preencha `IBM_QUANTUM_API_KEY` no arquivo
-`.env` da raiz. `IBM_QUANTUM_INSTANCE` (CRN) é opcional, mas recomendado; você
-também pode definir `IBM_QUANTUM_BACKEND` como sugestão de dispositivo. O arquivo
-`.env` é ignorado pelo Git e a chave é lida apenas pelo backend Python. Depois
-de preencher, reinicie `scripts/dev.sh`. Na tela **Quântica**, execute primeiro
-o circuito local, consulte os dispositivos e escolha um instante para enviar
-ao hardware. Cada envio cria um job real na IBM e pode consumir créditos. O
-resultado e as contagens são gravados em `results/` junto ao experimento.
-Jobs pendentes são consultados automaticamente a cada 5 segundos enquanto a
-plataforma está aberta. Na tela **Quântica**, use **Atualizar agora** para
-consultar o mesmo job manualmente; não é preciso reenviar o circuito. Quando a
-IBM informar `DONE`, a plataforma salva as contagens e mostra a estimativa e
-o intervalo de confiança no cartão do job.
-Consulte a [documentação de credenciais da IBM](https://quantum.cloud.ibm.com/docs/en/guides/initialize-account)
-para criar a chave e encontrar o CRN.
+## Reprodução dos resultados do artigo
 
-Abra `http://127.0.0.1:3000`. O script inicia a API em `127.0.0.1:8000` e o
-Next.js em `127.0.0.1:3000`; `Ctrl+C` encerra ambos. A documentação interativa
-da API fica em `http://127.0.0.1:8000/docs`. Para iniciar separadamente:
+Os comandos rodam na raiz do repositório, na ordem em que os resultados aparecem no artigo. Todas as sementes são fixas. Os resultados intermediários vão para `results/`, que o Git ignora.
+
+**1. Grade clássica e hipótese H1 (Seções 5.1 e 5.2, Tabela 6).**
 
 ```sh
-PYTHONPATH=src .venv/bin/python -m uvicorn app.backend.api:app --host 127.0.0.1 --port 8000
-npm run dev --prefix app/frontend
+PYTHONPATH=src .venv/bin/python scripts/grade_psa.py gerar
+PYTHONPATH=src .venv/bin/python scripts/grade_psa.py analisar
+PYTHONPATH=src .venv/bin/python scripts/grade_psa.py ordens
+PYTHONPATH=src .venv/bin/python scripts/grade_psa.py coletivo
 ```
 
-Monte o cenário no quadro e execute a clássica. A tela **Clássica** mostra a
-comparação com a solução exata e oferece a próxima etapa. Depois execute o
-circuito quântico para a mesma configuração (até 8 neutrinos). A referência clássica
-aceita de 2 a 16 neutrinos. Use
-[`configs/cenario_exemplo.json`](configs/cenario_exemplo.json) como modelo para
-carregar parâmetros explícitos de um artigo. O quadro aceita estados iniciais
-`νₑ` e `νₓ`; estados produto em superposição podem ser enviados diretamente à
-API via `initial_bloch_values`. Ao atualizar a página, a última
-execução é recuperada pelo identificador salvo no navegador.
+`gerar` calcula a evolução exata e os vinte blocos de PSA de cada configuração e pode ser retomado. `analisar` aplica a correção do ruído amostral e calcula $D=R_3-R_2$. `ordens` compara os trios com as probabilidades de sabor e calcula as inclinações de $R_3$. `coletivo` compara o erro na correlação coletiva de pares com o erro par a par (Seção 6.1).
 
-### Verificação
+**2. Orçamento de medições (Seção 5.3, Figura 1).**
 
 ```sh
-PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
-npm run typecheck --prefix app/frontend
-npm run build --prefix app/frontend
+PYTHONPATH=src .venv/bin/python figuras/dados_orcamento.py
 ```
 
-**Escopo atual:** a PSA usa a amostragem bi-valuada de Lacroix et al. (2024)
-para estados iniciais produto, um neutrino por feixe. A tela quântica
-executa um simulador local de estado. A simulação de um instante com ruído de
-portas no Qiskit Aer continua disponível pela API. A execução IBM mede um
-único instante por job em hardware real; ela ainda não valida H2 sob ruído
-calibrado. A reprodução publicada e os controles suplementares constam do pacote concluído. A interpretação dos intervalos bootstrap e os critérios confirmatórios de H1/H2 continuam sujeitos à revisão descrita no artigo.
-Para inserir os parâmetros de um benchmark, copie o cenário de exemplo e
-carregue o JSON no painel de parâmetros. A matriz `g_values` é simétrica, com diagonal zero; confira a
-normalização e a convenção de sabor do artigo antes de comparar curvas.
-As frequências `omega_values` devem estar em unidades de `ω̄`, com média 1;
-`mu` e o tempo da interface usam a mesma escala adimensional.
-`initial_bloch_values` permite estados produto em superposição, usando um vetor
-unitário `[x, y, z]` por neutrino. Alguns casos publicados usam termos ou
-estados além desse recorte e exigirão ampliar o motor antes de reprodução fiel.
-
-## Arquivos
-
-| Arquivo ou diretório | Conteúdo |
-| --- | --- |
-| [ARTIGO.md](ARTIGO.md) | Texto principal em português, com contexto astrofísico, fundamentação teórica, revisão bibliográfica e referências unificadas. |
-| [ARTIGO.eng.md](ARTIGO.eng.md) | Tradução para o inglês do texto principal, sincronizada com o ARTIGO.md em 12 de novembro de 2026. |
-| [PLANO_TECNICO.md](PLANO_TECNICO.md) | Proposta de arquitetura, etapas do experimento, validações e decisões metodológicas pendentes. |
-| [app/frontend/](app/frontend/) | Interface Next.js com gráficos e visualizações interativas. |
-| [app/backend/](app/backend/) | API Python, orquestração e armazenamento versionado. |
-| [src/neutrinos/](src/neutrinos/) | Motor compartilhado de evolução e observáveis. |
-| [app.py](app.py) | Interface Streamlit anterior, mantida temporariamente para consulta. |
-| [referencias.bib](referencias.bib) | Base BibTeX preservada, com 33 fontes citadas na revisão final e registros adicionais de apoio. |
-| [figuras/](figuras/) | Diagramas em português, em SVG editável e PNG. |
-| [figuras/en/](figuras/en/) | Os mesmos diagramas com os rótulos em inglês. |
-| [figuras/gerar_diagramas.py](figuras/gerar_diagramas.py) | Código que gera as duas versões das figuras. |
-
-## Contribuições da entrega
-
-A introdução reúne o contexto astrofísico, a lacuna, a pergunta, o objetivo e as hipóteses. A fundamentação teórica apresenta o Hamiltoniano coletivo, os cumulantes conectados, o campo médio, a PSA, a trotterização, as medições, o ruído e a mitigação de leitura. A revisão bibliográfica compara os trabalhos relacionados e delimita a lacuna. A metodologia e os resultados preservam a versão da coleta: comparação com o exato, controle das fontes de erro, avaliação dos cumulantes e limitações da inferência sobre H1 e H2.
-
-## Figuras
-
-O acervo abaixo conserva a numeração original dos arquivos. No artigo, as figuras são 1 (colapso), 2 (correlações conectadas), 3 (PSA), 4 (medições) e 5 (comparação quântica); o protocolo de comparação e o critério de resolução ficam como material de apoio.
-
-1. **Colapso estelar:** cortes esquemáticos do núcleo, do choque e da região de aquecimento por neutrinos.
-2. **Correlações conectadas:** decomposição de um momento de três partículas em médias, contribuições dos pares e cumulante do trio.
-3. **Protocolo de comparação:** modelo comum, quatro métodos de evolução, observáveis e controles das fontes de erro.
-4. **Critério de resolução:** equivalência com o exato e distinção da PSA, em exemplos conceituais.
-5. **Resultados PSA:** diferença entre erros normalizados de trios e pares, com os intervalos registrados.
-6. **Orçamento de medições:** erro dos circuitos ideais nos três orçamentos avaliados.
-7. **Comparação quântica:** exato, PSA, Aer e IBM no caso principal, com e sem mitigação.
-
-Para regenerar os diagramas conceituais (figuras 1–4), executar na raiz do repositório, com Python 3.11 ou superior e `uv` instalado:
+**3. Varredura de ruído e hipótese H2 (Seção 5.4, Figura 2).**
 
 ```sh
-uv run figuras/gerar_diagramas.py
+PYTHONPATH=src .venv/bin/python scripts/varredura_ruido.py
 ```
 
-Para gerar somente uma língua:
+**4. Tabelas e figuras.** Os scripts das figuras gravam as versões em português e em inglês.
 
 ```sh
-uv run figuras/gerar_diagramas.py --idioma pt
-uv run figuras/gerar_diagramas.py --idioma en
+PYTHONPATH=src .venv/bin/python figuras/gerar_tabelas.py
+.venv/bin/python figuras/figura_orcamento.py
+.venv/bin/python figuras/figura_ruido.py
 ```
 
-O script exporta os diagramas conceituais com largura de 170 mm e PNG a 450 dpi; a composição SBC ajusta-os a 150 mm. As figuras de resultados (5–7) são geradas por `uv run figuras/gerar_resultados.py`, a partir dos CSVs do pacote auditado, já com 150 mm de largura.
+**5. Resultados em hardware (Seção 5.4, Tabelas 7 e 8).** Os verificadores recalculam os resultados a partir das contagens arquivadas, sem acesso à IBM. O [índice dos pacotes](analysis/campaigns/README.md) lista os hashes de cada arquivo.
 
-## Conferência no modelo SBC
+- Confirmação com seis e oito qubits: extraia o pacote conforme o [README da confirmação](analysis/campaigns/20261110-hardware-confirmation/README.md) e rode `PYTHONPATH=src .venv/bin/python scripts/run_feedback_hardware.py verify`.
+- Grade de controle com $\tau\leq3$, varredura de ruído no circuito executado e contagens dos 130 trabalhos históricos: extraia o pacote conforme o [README da reanálise](analysis/campaigns/20261109-feedback-v4/README.md) e rode `PYTHONPATH=src .venv/bin/python analysis/feedback_delivery.py verify`.
+- Primeira execução, confirmação com quatro qubits, pilotos e simulação com ruído calibrado: pacotes `analysis/campaigns/20261108-resultados-ibm.zip` e `analysis/campaigns/20261108-aer-ibm-pareado.zip`. As contagens do circuito curto também estão em `dados/ibm/circuito_curto_n4.json`.
 
-Na conferência de 23 de outubro de 2026, a introdução foi compilada e inspecionada no modelo SBC, com fonte Times de 12 pontos, coluna de 150 mm e altura útil de 237 mm. A extensão foi medida entre o início de cada subseção e o início da seguinte, somando as alturas ocupadas nas páginas sucessivas.
-
-| Versão | Contexto, Figura 1 e legenda | Estado da arte até a lacuna |
-| --- | --- | --- |
-| Português | 1,45 página equivalente | 1,29 página equivalente |
-| Inglês | 1,43 página equivalente | 1,27 página equivalente |
-
-Na versão conferida naquela data, as duas partes atenderam à extensão de 1 a 1,5 página no modelo usado, com o parágrafo final de objetivo e contribuição contado separadamente. Essas medidas são um registro da versão anterior à revisão estrutural e não validam a extensão da versão atual. A nova composição com resultados e sua paginação estão documentadas na seção "Artigo com resultados" abaixo.
-
-## Referências e edição
-
-As listas de referências dos artigos contêm somente as fontes citadas, em ordem alfabética e com apresentação uniforme. A base BibTeX mantém também quatro leituras complementares para o desenvolvimento da pesquisa. Ao acrescentar uma citação, atualizar a lista do artigo e o registro correspondente em `referencias.bib`.
-
-Manter as versões em português e inglês alinhadas quanto ao escopo, às hipóteses, às condições de comparação e às legendas. Para alterar os desenhos, editar o gerador e regenerar as imagens antes de revisar sua leitura no artigo.
-
-## Coleta dos experimentos
-
-O roteiro completo de ambiente, execução das 11 fases, retomada, análises e
-extensão IBM está em [EXECUTAR_EXPERIMENTOS.md](EXECUTAR_EXPERIMENTOS.md).
+**6. Coleta completa.** O estudo inteiro, com as onze fases, controles e retomada, é executado por `scripts/run_study.py`, conforme o [manual de execução](EXECUTAR_EXPERIMENTOS.md):
 
 ```sh
 .venv/bin/python scripts/run_study.py plan
@@ -169,31 +89,35 @@ extensão IBM está em [EXECUTAR_EXPERIMENTOS.md](EXECUTAR_EXPERIMENTOS.md).
 .venv/bin/python scripts/run_study.py run
 ```
 
-O smoke valida o software e mantém seus resultados separados da coleta oficial.
+O `smoke` valida o software e grava seus resultados separados da coleta oficial. Nenhum comando envia trabalhos à IBM sem autorização explícita.
 
-## Resultados do artigo
-
-O [pacote de resultados para escrita e avaliação](analysis/article_packages/20261106T120036Z-7f9b932d0594/README.md)
-reúne tabelas, figuras selecionadas, relatórios completos e hashes das fontes
-da coleta local final e dos 80 jobs IBM. O pacote está versionado no repositório;
-o arquivo integral `results/` permanece separado por conter todas as tentativas,
-contagens e matrizes necessárias para reproduzir cada execução.
-
-A [confirmação com seis e oito qubits](analysis/campaigns/20261110-hardware-confirmation/README.md) foi concluída em 10 de novembro. O plano anterior permanece como registro histórico, e o artigo distingue a confirmação dos pilotos.
-
-Para gerar outro pacote a partir de registros concluídos:
+## Testes
 
 ```sh
-.venv/bin/python analysis/prepare_article_package.py results/studies/ID/study.json results/protocols/ID/hardware_analysis.json --output analysis/article_packages/NOVO-ID
+PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
 ```
 
+Dois testes de `tests/test_feedback_hardware.py` leem os dados da reanálise e exigem que o pacote `20261109-feedback-v4` tenha sido extraído antes, como descrito no passo 5.
 
-## Artigo para a entrega final
+O teste `tests/test_artigo.py` confere o artigo. Ele verifica se as duas versões têm as mesmas seções e os mesmos números em cada parágrafo, se os caminhos citados existem, se as citações coincidem com a lista de referências e se o texto evita as expressões ambíguas que o glossário descarta. Ao editar o artigo, altere primeiro o português, espelhe a mudança no inglês e rode esse teste.
 
-O texto atual em português recebeu uma revisão pontual, preservando a introdução, os gráficos e a organização das tabelas. A Discussão e as partes do encerramento foram identificadas a partir dos parágrafos existentes. A versão integral em inglês permanece histórica; o resumo e o abstract do artigo português estão alinhados.
+## Plataforma local de simulação
 
-Os dois gráficos existentes foram mantidos na composição, com seus arquivos vetoriais. A revisão não substitui a validação de autoria e conteúdo pelos autores.
+A plataforma permite montar cenários, executar a evolução clássica e os circuitos e enviar circuitos ao hardware IBM. Ela é dividida em [app/frontend/](app/frontend/) (Next.js) e [app/backend/](app/backend/) (FastAPI) e usa o motor de [src/neutrinos/](src/neutrinos/). Cada execução é gravada em `results/`, com configuração, versões das dependências, hashes do código e amostras brutas.
 
-O [registro da revisão pontual](analysis/REVISAO_FINAL_20261111.md) identifica os trechos ajustados e a razão de cada mudança. Os seis ZIPs da campanha `20261109-feedback-v4` foram restaurados dos arquivos locais e coincidem com o manifesto original. Devem acompanhar a entrega do repositório.
+Requer Node.js 20.9 ou superior. Na raiz do repositório:
 
-O PDF é gerado em `output/pdf/artigo-revisado-sbc.pdf`, diretório ignorado pelo Git. O fonte editorial é `ARTIGO.md`, e `scripts/compilar_artigo.py` gera o LaTeX em `artigo/`. As fontes de composição e a adaptação de compatibilidade do modelo estão documentadas em [artigo/README.md](artigo/README.md).
+```sh
+.venv/bin/python -m pip install -e '.[qiskit,test]'
+npm ci --prefix app/frontend
+bash scripts/dev.sh
+```
+
+Abra `http://127.0.0.1:3000`. A API fica em `http://127.0.0.1:8000`, com documentação interativa em `http://127.0.0.1:8000/docs`. Para usar o hardware IBM Quantum, copie `.env.example` para `.env` e preencha `IBM_QUANTUM_API_KEY`. O arquivo `.env` é ignorado pelo Git, e a chave é lida apenas pelo backend. Cada envio cria um trabalho real na IBM e pode consumir créditos. A [documentação da IBM](https://quantum.cloud.ibm.com/docs/en/guides/initialize-account) explica como criar a chave.
+
+Para conferir o frontend:
+
+```sh
+npm run typecheck --prefix app/frontend
+npm run build --prefix app/frontend
+```

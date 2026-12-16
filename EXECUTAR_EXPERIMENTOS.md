@@ -292,7 +292,7 @@ contém a emenda e os protocolos completos, permitindo reproduzir a sequência.
 
 ## 10. Colocar o hardware IBM na fila antes de concluir a coleta local
 
-A aquisição antecipada foi solicitada explicitamente durante a recuperação. Ela
+A aquisição antecipada foi definida durante a recuperação. Ela
 usa o ponto principal já fixado e mantém as contagens **provisórias**, sem conclusão
 H2 antes da validação amostral e da T07. As fases locais T04–T07 já constam da
 continuação; a fila IBM é um fluxo independente, com seus próprios registros.
