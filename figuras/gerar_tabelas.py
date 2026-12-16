@@ -1,12 +1,12 @@
 """Tabelas do artigo em Markdown, geradas a partir do pacote de resultados.
 
-- tabela_controles.md: Tabela 4 completa (limite e máximo observado por controle).
+- tabela_controles.md: Tabela 5 completa (limite e máximo observado por controle).
 - tabela_circuitos.md: passos de Trotter, profundidade e CNOTs dos circuitos ruidosos,
   com o menor número de passos que respeita a tolerância de Trotter (|ΔC3| ≤ 10⁻³).
-- tabela_d.md: D = R3 − R2 por configuração, com IC95 (substitui a Fig. 3).
+- tabela_d.md: D = R3 − R2 por configuração, com IC95 (Tabela 6).
   Se figuras/dados/h1_corrigido.csv existir, usa os valores corrigidos do ruído.
 
-Uso a partir de: PYTHONPATH=src python figuras/gerar_tabelas.py
+Uso: PYTHONPATH=src python figuras/gerar_tabelas.py
 """
 from __future__ import annotations
 
